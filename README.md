@@ -22,7 +22,7 @@ It does not replace a lab test, and it does not pretend to. What it does is help
 ## What is in this folder
 
 ```
-your-folder/
+Arsenic-Test/
 ├── app.py              the Streamlit app
 ├── model.pkl           the trained model
 ├── wells.csv           the survey data used for the maps
@@ -32,22 +32,20 @@ your-folder/
     └── config.toml     locks the app to a readable light theme
 ```
 
-The three files `model.pkl`, `wells.csv` and `meta.json` are created by running `export_cell.py` as the last cell of the training notebook. If any of them is missing, the app will tell you.
-
 ## Getting it running
 
-You will need Python 3.9 or newer and Git installed. Everything below happens in a terminal: Command Prompt or PowerShell on Windows, Terminal on macOS.
+You will need `Python 3.9` or newer,`pip` package manager for python Stuffs, and `Git` installed. Everything below happens in a terminal: Command Prompt or PowerShell on Windows, Terminal on macOS.
 
 ### Step 1: Get the code
 
 ```
-git clone https://github.com/<your-username>/<repo-name>.git
+git clone https://github.com/Halloloid/Arsenic-Test
 ```
 
 This copies the project onto your computer. It only takes a few seconds, but if the repository includes the model and data files it may take a little longer on a slow connection, so give it a moment.
 
 ```
-cd <repo-name>
+cd Arsenic-Test
 ```
 
 This moves you into the project folder. It is instant. Every command from here on needs to be run from inside this folder, so if something later says a file is missing, check that you are still here.
