@@ -8,28 +8,57 @@ st.set_page_config(page_title="Bengal Basin Arsenic Risk", page_icon="💧", lay
 
 # ---------- palette ----------
 INK, WATER, SAND, ALERT, SAFE = "#0B2530", "#1F6F78", "#E9E4D8", "#D1331F", "#2B7A9B"
+ALERT_BG, SAFE_BG = "#B02A18", "#1B5E7A"  # darker shades so white text stays readable
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap');
-html, body, [class*="css"], .stMarkdown, label {{ font-family: 'IBM Plex Sans', sans-serif; color: {INK}; }}
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+html, body, [class*="css"] {{ font-family: 'IBM Plex Sans', sans-serif; }}
 .stApp {{ background: #F2F6F5; }}
+
+/* body text: dark ink everywhere, a bit larger */
+.stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp small {{ color: {INK}; }}
+.stApp p, .stApp li {{ font-size: 1.02rem; line-height: 1.6; }}
 h1, h2, h3 {{ font-family: 'Bricolage Grotesque', sans-serif !important; letter-spacing: -0.02em; color: {INK}; }}
-.masthead {{ background: {INK}; color: #F2F6F5; padding: 2rem 2.2rem; border-radius: 6px; margin-bottom: 1.2rem; }}
-.masthead h1 {{ color: #F2F6F5; margin: 0 0 .4rem 0; font-size: 2.4rem; }}
-.masthead p {{ margin: 0; max-width: 62ch; color: #BFD3D6; line-height: 1.55; }}
-.stat {{ background: #fff; border-left: 4px solid {WATER}; padding: .8rem 1rem; border-radius: 4px; }}
-.stat b {{ font-family: 'Bricolage Grotesque'; font-size: 1.7rem; display: block; }}
-.stat span {{ color: #5A727A; font-size: .85rem; }}
-.verdict {{ padding: 1.4rem 1.6rem; border-radius: 6px; color: #fff; }}
-.verdict h2 {{ color: #fff !important; margin: 0 0 .3rem 0; }}
-.verdict p {{ margin: 0; opacity: .92; }}
-.meter {{ height: 14px; background: {SAND}; border-radius: 7px; overflow: hidden; margin: .9rem 0 .3rem; position: relative; }}
+
+/* captions were pale grey */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {{ color: #2F4A53 !important; font-size: .92rem !important; opacity: 1 !important; }}
+
+/* widget labels and inputs */
+[data-testid="stWidgetLabel"] p, .stRadio label p {{ color: {INK} !important; font-weight: 500; }}
+.stNumberInput input {{ color: {INK}; background: #fff; }}
+
+/* metrics */
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{ color: #2F4A53 !important; font-size: .95rem; }}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{ color: {INK} !important; }}
+
+/* tabs */
+.stTabs [data-baseweb="tab"] p {{ font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.1rem; color: #3F5860 !important; font-weight: 500; }}
+.stTabs [aria-selected="true"] p {{ color: {INK} !important; font-weight: 700; }}
+.stTabs [data-baseweb="tab-highlight"] {{ background: {WATER}; }}
+
+/* masthead: light text on dark ink */
+.masthead {{ background: {INK}; padding: 2rem 2.2rem; border-radius: 6px; margin-bottom: 1.2rem; }}
+.masthead h1 {{ color: #FFFFFF !important; margin: 0 0 .5rem 0; font-size: 2.4rem; }}
+.masthead p {{ margin: 0; max-width: 62ch; color: #E3EEF0 !important; font-size: 1.08rem; line-height: 1.6; }}
+
+/* stat cards */
+.stat {{ background: #fff; border-left: 4px solid {WATER}; padding: .9rem 1.1rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(11,37,48,.12); }}
+.stat b {{ font-family: 'Bricolage Grotesque'; font-size: 1.8rem; display: block; color: {INK}; }}
+.stApp .stat span {{ color: #3F5860; font-size: .95rem; }}
+
+/* verdict card: white text on darker backgrounds */
+.verdict {{ padding: 1.4rem 1.6rem; border-radius: 6px; }}
+.verdict, .verdict h2, .verdict p, .verdict span {{ color: #FFFFFF !important; opacity: 1 !important; }}
+.verdict h2 {{ margin: 0 0 .4rem 0; }}
+.verdict p {{ margin: 0; font-size: 1.05rem; }}
+.meter {{ height: 14px; background: rgba(0,0,0,.3); border-radius: 7px; overflow: hidden; margin: 1rem 0 .5rem; position: relative; }}
 .meter div {{ height: 100%; }}
-.tick {{ position: absolute; top: -3px; width: 2px; height: 20px; background: {INK}; }}
-.stTabs [data-baseweb="tab"] {{ font-family: 'Bricolage Grotesque'; font-size: 1.05rem; }}
-.stButton > button {{ background: {WATER}; color: #fff; border: 0; border-radius: 4px; padding: .6rem 1.4rem; font-weight: 500; }}
-.stButton > button:hover {{ background: {INK}; color: #fff; }}
+.tick {{ position: absolute; top: 0; width: 3px; height: 14px; background: #FFD54A; }}
+
+.stButton > button {{ background: {WATER}; border: 0; border-radius: 4px; padding: .6rem 1.4rem; font-weight: 500; }}
+.stButton > button, .stButton > button p {{ color: #FFFFFF !important; }}
+.stButton > button:hover {{ background: {INK}; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -104,7 +133,7 @@ with tab1:
                 x = np.array([[vals.get(f, meta["medians"][f]) for f in meta["features"]]])
                 p = float(model.predict_proba(x)[0, 1])
                 unsafe = p >= thr
-                bg = ALERT if unsafe else SAFE
+                bg = ALERT_BG if unsafe else SAFE_BG
                 title = "Likely unsafe: test this well" if unsafe else "Likely safe"
                 note = ("Risk is above the safety cut-off. Treat the water as contaminated until a lab test says otherwise."
                         if unsafe else
@@ -114,7 +143,7 @@ with tab1:
                   <h2>{title}</h2><p>{note}</p>
                   <div class="meter"><div style="width:{p*100:.0f}%;background:#fff"></div>
                   <span class="tick" style="left:{thr*100:.0f}%"></span></div>
-                  <p>Risk score {p:.2f} &nbsp;|&nbsp; safety cut-off {thr:.2f} (the line)</p>
+                  <p>Risk score {p:.2f} &nbsp;|&nbsp; safety cut-off {thr:.2f} (yellow line)</p>
                 </div>""", unsafe_allow_html=True)
 
                 m = wells.sample(min(len(wells), 1500), random_state=1)[["lat", "lon", "unsafe"]].copy()
